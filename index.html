@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ร้านคอมประกอบเซ็ต</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        body{background-color:#f8f9fa;font-family:'Kanit',sans-serif;color:#212529}.container-main{max-width:1200px}header{background-color:#0d1b2a;color:#e9ecef;padding:3rem 0;border-bottom:5px solid #007bff}.header h1{font-weight:700;font-size:3rem;margin-bottom:.5rem}.header p{font-size:1.2rem;opacity:.85}.product-card{border:1px solid #e9ecef;border-radius:10px;overflow:hidden;background-color:#fff;box-shadow:0 4px 15px rgba(0,0,0,.05);transition:transform .3s ease,box-shadow .3s ease}.product-card:hover{transform:translateY(-8px);box-shadow:0 10px 25px rgba(0,0,0,.1)}.product-card img{height:250px;object-fit:cover;padding:1.5rem;background-color:#f0f2f5;border-bottom:1px solid #e9ecef;transition:transform .3s ease}.product-card:hover img{transform:scale(1.05)}.card-body{display:flex;flex-direction:column;padding:1.5rem}.card-title{font-size:1.5rem;font-weight:700;color:#007bff;min-height:2.8em;margin-bottom:1rem}.specs-list{list-style:none;padding-left:0;font-size:.95rem;color:#495057;flex-grow:1;margin-bottom:1.5rem}.specs-list li{padding:.4rem 0;border-bottom:1px dashed #dee2e6}.specs-list li:last-child{border-bottom:none}.price{font-size:2.2rem;color:#0d1b2a;font-weight:700;margin-bottom:.5rem}.btn-buy{background-color:#007bff;color:#fff;font-weight:600;border:none;border-radius:5px;padding:.8rem 1.5rem;transition:background-color .3s ease,transform .1s ease}.btn-buy:hover{background-color:#0056b3;transform:translateY(-2px)}.loading{font-size:1.5rem;color:#007bff;font-weight:600}.filter-controls{display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap}.filter-controls .form-control,.filter-controls .form-select{max-width:250px}.filter-controls label{margin-bottom:0;font-weight:600;color:#495057}footer{background-color:#343a40;color:#adb5bd;padding:2.5rem 0;text-align:center}
+    </style>
+</head>
+<body>
+<header class="text-center"><div class="container container-main header"><h1>ฉันมีCPU</h1><p class="lead mb-0">คอมพิวเตอร์เซ็ตพร้อมใช้งาน</p></div></header>
+<div class="container container-main py-5"><div class="d-flex justify-content-between align-items-center mb-5 flex-wrap"><button class="btn btn-primary btn-lg px-5 py-3 shadow-sm mb-3 mb-md-0" onclick="loadProducts()">แสดงคอมประกอบเซ็ตทั้งหมด</button><div class="d-flex align-items-center flex-grow-1 justify-content-end filter-controls"><input type="text" id="searchInput" class="form-control me-2" placeholder="ค้นหาสินค้า..." onkeyup="processProducts()"><select id="sortSelect" class="form-select" onchange="processProducts()"><option value="default">จัดเรียง</option><option value="price_asc">ราคา: น้อยไปมาก</option><option value="price_desc">ราคา: มากไปน้อย</option></select></div></div><div id="loading" class="text-center loading" style="display:none;"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">กำลังโหลด...</span></div>กำลังโหลดสินค้า...</div><div id="product-list" class="row g-4"></div><div id="chart-container"><canvas id="priceChart"></canvas></div></div>
+<footer><div class="container container-main"><p>Demo</p></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const allPcSets = [{id:1,name:"Gaming PC Set - Ultimate",image:"https://m.media-amazon.com/images/I/81oW8LT5LfL.jpg",specs:["CPU: Intel Core i9-14900K","GPU: NVIDIA GeForce RTX 4090","RAM: 64GB DDR5","Storage: 2TB NVMe SSD","Monitor: 27\" 4K 144Hz"],price:159000},{id:2,name:"Workstation PC - Pro",image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSHEDolHy5OlyrTeU2E1BrWWCwZRnaXUhT-fQ&s",specs:["CPU: AMD Ryzen 9 7950X","GPU: RTX 5090 ","RAM: 128GB DDR5 ECC","Storage: 4TB NVMe SSD","Monitor: 32\" 5K UHD"],price:215000},{id:3,name:"Budget Gaming PC - Starter",image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJ1bXw1UHdyIyoyQwK7hrBQcHFnheWZXBSxnCfLsgddDPFlegjh35a7HUv-XKt_VAMZHk&usqp=CAU",specs:["CPU: Intel Core i5-13400","GPU: NVIDIA GeForce RTX 3060 TI","RAM: 16GB DDR4","Storage: 512GB NVMe SSD","Monitor: 24\" FHD 165Hz"],price:34900},{id:4,name:"Creator PC - Streamer",image:"https://microless.com/cdn/products/6fe6880843c8186dc7e65291f7022068-hi.jpg",specs:["CPU: AMD Ryzen 7 7700X","GPU: NVIDIA GeForce RTX 4070","RAM: 32GB DDR5","Storage: 1TB NVMe SSD","Monitor: 27\" QHD 240Hz"],price:68500},{id:5,name:"Home & Office PC",image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcfhaQTTBIoJRqCYL5Rzj53sZVAXLi9qkKaA&s",specs:["CPU: Intel Core i3-12100","GPU: Integrated Graphics","RAM: 8GB DDR4","Storage: 256GB SSD","Monitor: 22\" FHD"],price:15900},{id:6,name:"Mid-Range Gaming PC",image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ_AhIIpZ0N7txC4DzChFch6aPebl1NsKQwOQ&s",specs:["CPU: AMD Ryzen 5 7600","GPU: AMD Radeon RX 7800 XT","RAM: 32GB DDR5","Storage: 1TB NVMe SSD","Monitor: 27\" QHD 144Hz"],price:47500},{id:7,name:"High-End Creator PC",image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQCY4uF9eUJNsZfaCff7IzQq6AyAO3ROZWSbg&s",specs:["CPU: Intel Core i9-13900K","GPU: NVIDIA GeForce RTX 4080","RAM: 64GB DDR5","Storage: 2TB NVMe SSD","Monitor: 34\" Ultrawide QHD"],price:125000},{id:8,name:"Mini ITX Gaming PC",image:"https://res.cloudinary.com/jawa/image/upload/f_auto,ar_1:1,c_fill,w_3840,q_auto/production/listings/bcdcunkk24lowisijis7",specs:["CPU: AMD Ryzen 7 7800X3D","GPU: NVIDIA GeForce RTX 4070 Ti","RAM: 32GB DDR5","Storage: 1TB NVMe SSD","Monitor: 24\" FHD 240Hz"],price:89900}];
+    let chartInstance = null;
+    const renderProducts = (products) => {
+        const productList = document.getElementById('product-list');
+        productList.innerHTML = products.map(pc => `
+            <div class="col-sm-6 col-md-4 col-lg-3">
+                <div class="card product-card h-100">
+                    <img src="${pc.image}" class="card-img-top" alt="${pc.name}" title="${pc.name}">
+                    <div class="card-body">
+                        <h6 class="card-title">${pc.name}</h6>
+                        <ul class="specs-list flex-grow-1">${pc.specs.map(spec => `<li>• ${spec}</li>`).join('')}</ul>
+                        <div class="mt-auto">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="price">฿${pc.price.toLocaleString()}</span>
+                            </div>
+                            <button class="btn btn-buy w-100 mt-3">สั่งซื้อเลย</button>
+                        </div>
+                    </div>
+                </div>
+            </div>`).join('');
+    };
+    const renderChart = (products) => {
+        if (chartInstance) chartInstance.destroy();
+        const labels = products.map(pc => pc.name);
+        const data = products.map(pc => pc.price);
+        const ctx = document.getElementById('priceChart').getContext('2d');
+        chartInstance = new Chart(ctx, {type: 'bar',data: {labels,datasets: [{label: 'ราคาสินค้า (บาท)',data,backgroundColor: '#007bff',borderRadius: 8,}]},options: {responsive: true,plugins: {legend: {display: false},title: {display: true,text: 'กราฟสรุปราคาของคอมประกอบเซ็ต'}},scales: {y: {beginAtZero: true,ticks: {callback: value => '฿' + value.toLocaleString()}}}}});
+    };
+    const processProducts = () => {
+        const searchValue = document.getElementById('searchInput').value.toLowerCase();
+        const sortValue = document.getElementById('sortSelect').value;
+        let filteredProducts = allPcSets.filter(pc => pc.name.toLowerCase().includes(searchValue) || pc.specs.some(spec => spec.toLowerCase().includes(searchValue)));
+        if (sortValue === 'price_asc') {filteredProducts.sort((a, b) => a.price - b.price);} else if (sortValue === 'price_desc') {filteredProducts.sort((a, b) => b.price - a.price);}
+        renderProducts(filteredProducts);
+        renderChart(filteredProducts);
+    };
+    const loadProducts = async () => {
+        const loading = document.getElementById('loading');
+        loading.style.display = 'block';
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        loading.style.display = 'none';
+        processProducts();
+    };
+    document.addEventListener('DOMContentLoaded', loadProducts);
+</script>
+</body>
+</html>
